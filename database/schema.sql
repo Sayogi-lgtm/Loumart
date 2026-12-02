@@ -1,49 +1,78 @@
-CREATE DATABASE IF NOT EXISTS loumart
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS loumart_v2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE loumart_v2;
 
-USE loumart;
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  google_sub VARCHAR(255) NULL UNIQUE,
+  password_hash VARCHAR(255) NULL,
+  role ENUM('buyer','seller') NOT NULL DEFAULT 'buyer',
+  phone VARCHAR(25) NULL,
+  default_address TEXT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS produk (
-    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    nama VARCHAR(150) NOT NULL,
-    kategori VARCHAR(80) NOT NULL,
-    harga BIGINT UNSIGNED NOT NULL,
-    stok INT UNSIGNED NOT NULL DEFAULT 0,
-    gambar VARCHAR(255) NOT NULL DEFAULT '',
-    PRIMARY KEY (id)
-) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS products (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(160) NOT NULL,
+  category VARCHAR(50) NOT NULL,
+  weight VARCHAR(50) NOT NULL,
+  price INT UNSIGNED NOT NULL,
+  old_price INT UNSIGNED NULL,
+  discount_label VARCHAR(30) NULL,
+  stock INT UNSIGNED NOT NULL DEFAULT 50,
+  rating DECIMAL(2,1) NOT NULL DEFAULT 4.9,
+  sold_count INT UNSIGNED NOT NULL DEFAULT 0,
+  is_flash TINYINT(1) NOT NULL DEFAULT 0,
+  image_url TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS pesanan (
-    id VARCHAR(20) NOT NULL,
-    pemesan VARCHAR(150) NOT NULL,
-    kontak VARCHAR(30) NOT NULL,
-    alamat TEXT NOT NULL,
-    subtotal BIGINT UNSIGNED NOT NULL,
-    diskon BIGINT UNSIGNED NOT NULL,
-    pajak BIGINT UNSIGNED NOT NULL,
-    total BIGINT UNSIGNED NOT NULL,
-    status VARCHAR(30) NOT NULL,
-    tanggal DATE NOT NULL,
-    PRIMARY KEY (id),
-    INDEX idx_pesanan_status (status),
-    INDEX idx_pesanan_tanggal (tanggal)
-) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS `orders` (
+  id VARCHAR(25) PRIMARY KEY,
+  user_id INT NULL,
+  customer_name VARCHAR(100) NOT NULL,
+  customer_phone VARCHAR(25) NOT NULL,
+  shipping_address TEXT NOT NULL,
+  gps_coords VARCHAR(80) NULL,
+  payment_method VARCHAR(50) NOT NULL,
+  voucher_code VARCHAR(30) NULL,
+  subtotal INT UNSIGNED NOT NULL,
+  discount_amount INT UNSIGNED NOT NULL DEFAULT 0,
+  shipping_cost INT UNSIGNED NOT NULL DEFAULT 0,
+  grand_total INT UNSIGNED NOT NULL,
+  status ENUM('Pesanan Baru','Dikemas Toko','Diproses Kurir','Selesai Diantar','Dibatalkan') NOT NULL DEFAULT 'Pesanan Baru',
+  courier_note VARCHAR(255) NOT NULL DEFAULT 'Sedang dikemas di LouMart Cilandak',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS detail_pesanan (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    pesanan_id VARCHAR(20) NOT NULL,
-    produk_id INT UNSIGNED NULL,
-    nama_produk VARCHAR(150) NOT NULL,
-    qty INT UNSIGNED NOT NULL,
-    harga_satuan BIGINT UNSIGNED NOT NULL,
-    PRIMARY KEY (id),
-    INDEX idx_detail_pesanan_pesanan (pesanan_id),
-    INDEX idx_detail_pesanan_produk (produk_id),
-    CONSTRAINT fk_detail_pesanan_pesanan
-        FOREIGN KEY (pesanan_id) REFERENCES pesanan (id)
-        ON DELETE CASCADE,
-    CONSTRAINT fk_detail_pesanan_produk
-        FOREIGN KEY (produk_id) REFERENCES produk (id)
-        ON DELETE SET NULL
-) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS order_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  order_id VARCHAR(25) NOT NULL,
+  product_id INT NOT NULL,
+  product_name_snapshot VARCHAR(160) NOT NULL,
+  unit_price INT UNSIGNED NOT NULL,
+  quantity INT UNSIGNED NOT NULL,
+  line_total INT UNSIGNED NOT NULL,
+  CONSTRAINT fk_items_order FOREIGN KEY (order_id) REFERENCES `orders`(id) ON DELETE CASCADE,
+  CONSTRAINT fk_items_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS promo_banners (
+  id VARCHAR(20) PRIMARY KEY,
+  tag VARCHAR(50) NOT NULL,
+  title VARCHAR(100) NOT NULL,
+  subtitle VARCHAR(160) NOT NULL,
+  cta_text VARCHAR(50) NOT NULL,
+  badge_text VARCHAR(20) NOT NULL,
+  target_category VARCHAR(50) NOT NULL,
+  image_url TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS store_settings (
+  setting_key VARCHAR(50) PRIMARY KEY,
+  setting_value LONGTEXT NOT NULL,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

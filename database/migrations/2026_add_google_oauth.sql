@@ -1,0 +1,5 @@
+USE loumart_v2;
+
+ALTER TABLE users
+  ADD COLUMN google_sub VARCHAR(255) NULL UNIQUE AFTER email,
+  MODIFY COLUMN password_hash VARCHAR(255) NULL;

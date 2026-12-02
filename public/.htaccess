@@ -1,6 +1,14 @@
-RewriteEngine On
+Options -Indexes
+DirectoryIndex index.php
 
-# Teruskan request yang bukan berkas atau folder fisik ke front controller.
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.php [QSA,L]
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Serve existing assets and uploaded files directly.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Send application routes (pages and /api/*) through the PHP front controller.
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

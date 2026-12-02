@@ -1,16 +1,7 @@
-# Berkas sistem operasi
+/node_modules/
+/vendor/
+/public/css/app.css
+/public/uploads/*
+!/public/uploads/.gitkeep
+.env
 .DS_Store
-Thumbs.db
-desktop.ini
-
-# Pengaturan editor lokal
-.vscode/
-.idea/
-.opencode/
-
-# Kredensial database lokal
-/config/database.local.php
-
-# Berkas sementara dan log
-*.log
-*.tmp
